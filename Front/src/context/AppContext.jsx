@@ -1,66 +1,43 @@
-import { useContext, useEffect ,useState} from "react";
-import { createContext } from "react";
-import {dummyUserData, dummyChats} from "../assets/assets";
-import { useNavigate } from "react-router-dom";
-const AppContext= createContext()
+// AppContext.jsx
+import React, { createContext, useContext, useState, useEffect } from "react";
 
-export const AppContextProvider=({children})=>{
+const AppContext = createContext();
 
-    const navigate = useNavigate();
-      const [user, setUser] = useState(null);
+export const AppContextProvider = ({ children }) => {
   const [chats, setChats] = useState([]);
   const [selectedChat, setSelectedChat] = useState(null);
-  const [theme, setTheme] = useState(localStorage.getItem('theme') || 'light');
-      const fetchUser = async () => {
-    setUser(dummyUserData);
+  const [messages, setMessages] = useState([]);
+  const [chatId, setChatId] = useState(null);
+  const [theme, setTheme] = useState("light");
+  const [user, setUser] = useState(null);
+
+  useEffect(() => {
+    const saved = localStorage.getItem("chats");
+    if (saved) {
+      setChats(JSON.parse(saved));
+    }
+  }, []);
+
+  // ✅ Save chats to localStorage whenever they change
+  useEffect(() => {
+    localStorage.setItem("chats", JSON.stringify(chats));
+  }, [chats]);
+
+
+  const value = {
+    chats, setChats,
+    selectedChat, setSelectedChat,
+    messages, setMessages,
+    chatId, setChatId,
+    theme, setTheme,
+    user, setUser,
   };
 
-  const fetchUserChats = async () => {
+  return (
+    <AppContext.Provider value={value}>
+      {children}
+    </AppContext.Provider>
+  );
+};
 
-    setChats(dummyChats)
-    setSelectedChat(dummyChats[0])
-  }
-
-  useEffect(()=>{
-    if(user){
-      fetchUserChats()
-    }
-    else{
-      setChats([])
-      setSelectedChat(null)
-    }
-  },[user])
-
-  useEffect(()=>{
-    if(theme==='dark'){
-      document.documentElement.classList.add('dark')
-    }
-    else{
-      document.documentElement.classList.remove('dark')
-    }
-  },[theme])
-
-  useEffect(()=>{
-    fetchUser();
-  },[])
-  
-    const value= {
-      navigate,
-      user,
-      setUser,
-      fetchUser,
-      chats,
-      setChats,
-      selectedChat,
-      setSelectedChat,
-      theme
-
-    }
-    return(
-        <AppContext.Provider value={value}>
-            {children}
-        </AppContext.Provider>
-    )
-}
-    
-export const useAppContext=()=> useContext(AppContext)
+export const useAppContext = () => useContext(AppContext);

@@ -5,8 +5,24 @@ import { MagnifyingGlassIcon, TrashIcon } from "@heroicons/react/24/solid";
 import moment from 'moment';
 
 const Sidebar = () => {
-  const { chats, setSelectedChat, theme, setTheme, user, navigate } = useAppContext();
+  const { chats, setSelectedChat,setChats,selectedChat, setMessages,setChatId, theme, setTheme, user, navigate } = useAppContext();
   const [search, setSearch] = useState('');
+  const handleNewChat = () => {
+     const newChat = {
+      clientId: Date.now().toString(),
+
+    title: "New Chat",
+    messages: [],
+    createdAt: new Date(),
+  };
+  setChats((prev) => [newChat, ...prev]);
+
+  setSelectedChat(newChat) ;
+  setMessages([]);
+  setChatId(null);
+
+  
+};
 
   return (
     <div className="flex flex-col h-screen min-w-72 p-5
@@ -23,7 +39,7 @@ const Sidebar = () => {
       {/* New Chat Button */}
       <button className="flex justify-center items-center w-full py-2 mt-10
         text-white bg-gradient-to-r from-[#A456F7] to-[#3D81F6] text-sm rounded-md 
-        cursor-pointer">
+        cursor-pointer" onClick={handleNewChat}>
         <span className="mr-2 text-xl">+</span>New Chat
       </button>
 
@@ -39,73 +55,37 @@ const Sidebar = () => {
         />
       </div>
 
-      {/* Recent Chats */}
-      {chats.length > 0 && <p className="mt-4 text-sm">Recent Chats</p>}
-      <div>
-        {chats
-          .filter((chat) =>
-            chat.messages[0]
-              ? chat.messages[0].content.toLowerCase().includes(search.toLowerCase())
-              : chat.name.toLowerCase().includes(search.toLowerCase())
-          )
-          .map((chat) => (
-            <div
-              key={chat._id}
-              className="p-2 mb-2 px-4 dark:bg-[#57317C]/10 border border-gray-300 dark:border-[#80609F]/15 rounded-md cursor-pointer flex justify-between group"
-            >
-              <div>
-                <p className="truncate w-full">
-                  {chat.messages.length > 0
-                    ? chat.messages[0].content.slice(0, 32)
-                    : chat.name}
-                </p>
-                <p className="text-xs text-gray-500 dark:text-[#B1A6C0]">
-                  {moment(chat.updatedAt).fromNow()}
-                </p>
-              </div>
-              <TrashIcon
-                className="hidden group-hover:block w-4 cursor-pointer text-gray-600 dark:text-white"
-              />
-            </div>
-          ))}
-      </div>
-
-      {/* Community Images */}
+   <div className="mt-6 flex-1 overflow-y-auto space-y-2">
+  {chats
+    .filter((c) =>
+      c.title.toLowerCase().includes(search.toLowerCase())
+    )
+    .map((chat) => (
       <div
-        onClick={() => navigate('/community')}
-        className="flex items-center gap-2 p-3 mt-12 border border-gray-300
-          dark:border-white/15 rounded-md cursor-pointer
-          hover:scale-103 transition-all"
+        key={chat._id || chat.clientId}
+        onClick={() => {
+          setSelectedChat(chat);
+          setMessages(chat.messages || []);
+          setChatId(chat._id || null);
+        }}
+        className={`cursor-pointer p-2 rounded-md 
+          ${selectedChat?.clientId === chat.clientId || selectedChat?._id === chat._id
+            ? "bg-purple-100 dark:bg-purple-900"
+            : "hover:bg-gray-200 dark:hover:bg-gray-700"}`}
       >
-        <img
-          src={assets.gallery_icon}
-          alt=""
-          className="w-4.5 not-dark:invert"
-        />
-        <div className="flex flex-col text-sm">
-          <p>Community Images</p>
+        <div className="flex justify-between items-center">
+          <span className="text-sm font-medium">
+            {chat.title || "Untitled Chat"}
+          </span>
+          <span className="text-xs text-gray-500">
+            {moment(chat.createdAt).fromNow()}
+          </span>
         </div>
       </div>
+    ))}
+</div>
 
-      {/* Credit Purchase Options */}
-      <div
-        onClick={() => navigate('/credits')}
-        className="flex items-center gap-2 p-3 mt-6 border border-gray-300
-          dark:border-white/15 rounded-md cursor-pointer
-          hover:scale-103 transition-all"
-      >
-        <img
-          src={assets.diamond_icon}
-          alt=""
-          className="w-4.5 not-dark:invert"
-        />
-        <div className="flex flex-col text-sm">
-          <p>Credits : {user?.credits}</p>
-          <p className="text-xs text-gray-400 dark:text-[#B1A6C0]">
-            Purchase credits to use quickgpt
-          </p>
-        </div>
-      </div>
+      
     </div>
   );
 };
